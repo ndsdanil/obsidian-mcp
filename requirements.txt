@@ -1,0 +1,5 @@
+mcp>=2.0.0
+lancedb>=0.15.0
+sentence-transformers>=3.0.0
+pyarrow>=17.0.0
+pandas
