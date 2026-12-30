@@ -105,39 +105,39 @@ Add the server to your OpenCode configuration file using the Python executable i
 To ensure local models follow the **Progressive Disclosure** workflow and use MCP write tools instead of built-in file editors, add the following section to your OpenCode `AGENTS.md` file (e.g., `~/.config/opencode/AGENTS.md` or your project root):
 
 ````
-## Obsidian Knowledge Base (obsidian-rag MCP)
+Obsidian Knowledge Base (obsidian-rag MCP)
 
-You have access to the user's personal Obsidian vault containing project notes, technical documentation, and ideas via the `obsidian-rag` MCP tools.
+You have access to the user's personal Obsidian vault containing project notes, technical documentation, and ideas via the obsidian-rag MCP tools.
 
-### When to use Obsidian tools
+When to use Obsidian tools
 
-* **Retrieval:** Always search the Obsidian vault first when the user asks about their personal projects, past notes, hardware/server setups, architecture decisions, or ideas. Do not guess details if they might be documented in Obsidian.
-* **Authoring & Editing:** Whenever the user asks to save thoughts, create a note, edit, structure, or format anything in Obsidian, **NEVER use built-in file tools (`write`, `edit`, `bash`)** for `.md` files in the vault. **ALWAYS use the `obsidian-rag` MCP tools (`create_note` / `update_note`)** so that LanceDB automatically re-indexes the changes and Obsidian formatting standards are enforced.
+• Always search the Obsidian vault first when the user asks about their personal projects, past notes, hardware/server setups, architecture decisions, or ideas.
+• Do not guess details about the user's personal projects if they might be documented in Obsidian.
 
-### Mandatory Retrieval Workflow (Progressive Disclosure)
+Mandatory Retrieval Workflow (Progressive Disclosure)
 
 To preserve context window tokens and maintain high accuracy, follow this exact sequence:
-1. **Discover (`search_notes`)**: Start with `search_notes(query=...)` to locate relevant notes and inspect their titles, headings, and short snippets.
-2. **Deep Read (`read_note`)**: Select only the 1–3 most relevant notes from the search results and call `read_note(note_path=...)` to read their full content before answering.
-3. **Traverse Graph (`get_linked_notes`)**: If a relevant note contains important `[[wikilinks]]` to related concepts or configurations, call `get_linked_notes(note_path=...)` to pull connected context that vector search may have missed.
-4. **Live Sync (`reindex_vault`)**: If the user mentions they just created, edited, or deleted a note manually in Obsidian during the current session, call `reindex_vault()` before searching.
+1. Discover (search_notes): Start with search_notes(query=...) to locate relevant notes and inspect their titles, headings, and short snippets.
+2. Deep Read (read_note): Select only the 1–3 most relevant notes from the search results and call read_note(note_path=...) to read their full content before answering.
+3. Traverse Graph (get_linked_notes): If a relevant note contains important [[wikilinks]] to related concepts or configurations, call get_linked_notes(note_path=...) to pull connected context that vector search may have missed.
+4. Live Sync (reindex_vault): If the user mentions they just created, edited, or deleted a note in Obsidian during the current session, call reindex_vault() before searching.
 
-### Authoring & Rich Formatting Workflow (`create_note` / `update_note`)
+Citation Rules
 
-1. **Creating Notes (`create_note`)**: When turning raw user thoughts into a new note, structure the text logically and save it via `create_note(note_path=..., content=...)`.
-2. **Updating Notes (`update_note`)**: Before restructuring or reformatting an existing note with `update_note(..., mode="replace")`, **always call `read_note` first** so no original facts, links, or code are lost. Use `mode="append"` only when adding a new section to the bottom.
-3. **Rich Obsidian Styling Standard**: Every note created or refactored must be visually scannable and pleasant to read:
-   * **Headings + Emojis:** Use a clear hierarchy (`#`, `##`, `###`) with tasteful, thematic emojis as visual anchors (e.g., `# 🧠 Core Architecture`, `## ⚙️ Configuration`).
-   * **Text Emphasis:** Highlight key terms with **bold**, *italics*, and `==colored background highlights==`.
-   * **Callout Boxes:** Wrap key takeaways, theses, tips, and warnings in Obsidian Callouts with matching emojis:
-     > [!abstract] 💡 Key Takeaway
-     > Summary or thesis on a styled background...
-     *(Also use `[!tip]`, `[!info]`, `[!warning]`, `[!example]`, `[!quote]` where appropriate).*
-   * **Lists & Code:** Use relevant emojis sparingly on key bullet points for scannability (without cluttering body paragraphs), always specify the language in fenced code blocks (` ```python `), and link related concepts via `[[Note Title]]`.
+• When answering based on Obsidian notes, explicitly mention the note title(s) (e.g., [[Note Title]]) where the information was found.
 
-### Citation Rules
+Authoring & Rich Formatting Workflow (`create_note` / `update_note`)
 
-* When answering based on Obsidian notes, explicitly mention the note title(s) (e.g., `[[Note Title]]`) where the information was found.
+1. Creating Notes (`create_note`): When turning raw user thoughts into a new note, structure the text logically and save it via create_note(note_path=..., content=...).
+2. Updating Notes (`update_note`):  Before restructuring or reformatting an existing note with update_note(..., mode="replace"), always call `read_note` first so no original facts, links, or code are lost. Use mode="append" only when adding a new section to the bottom.
+3. Rich Obsidian Styling Standard: Every note created or refactored must be visually scannable and pleasant to read:
+   * **Headings + Emojis:** Use a clear hierarchy (#, ##, ###) with tasteful, thematic emojis as visual anchors (e.g., # 🧠 Core Architecture, ## ⚙️ Configuration).
+   * **Text Emphasis:** Highlight key terms with **bold**, *italics*, and ==colored background highlights==.
+   * **Callout Boxes:** Wrap key takeaways, theses, tips, and warnings in Obsidian Callouts with matching emojis:
+     > [!abstract] 💡 Key Takeaway
+     > Summary or thesis on a styled background...
+     *(Also use `[!tip]`, `[!info]`, `[!warning]`, `[!example]`, `[!quote]` where appropriate).*
+   * **Lists & Code:** Use relevant emojis sparingly on key bullet points for scannability (without cluttering body paragraphs), always specify the language in fenced code blocks ( ```python ), and link related concepts via [[Note Title]].
 ````
 ---
 
